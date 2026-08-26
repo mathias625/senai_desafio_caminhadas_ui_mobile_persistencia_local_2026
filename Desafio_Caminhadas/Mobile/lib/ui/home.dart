@@ -37,8 +37,7 @@ class _HomeState extends State<Home> {
   }
 
   Future<void> salvarDados() async {
-    String conteudo =
-        caminhadas.map((c) => c.toCSV()).join('\n');
+    String conteudo = caminhadas.map((c) => c.toCSV()).join('\n');
 
     await GerenciarCaminhadas.salvar(conteudo);
   }
@@ -144,28 +143,58 @@ class _HomeState extends State<Home> {
             ),
             TextButton(
               onPressed: () {
-                double? distancia =
-                    double.tryParse(
-                      distanciaController.text.replaceAll(',', '.'),
-                    );
+                String partida = partidaController.text.trim();
+                String chegada = chegadaController.text.trim();
 
-                double? peso =
-                    double.tryParse(
-                      pesoController.text.replaceAll(',', '.'),
-                    );
+                double? distancia = double.tryParse(
+                  distanciaController.text.replaceAll(',', '.'),
+                );
 
-                if (partidaController.text.isEmpty ||
-                    chegadaController.text.isEmpty ||
-                    distancia == null ||
-                    peso == null) {
+                double? peso = double.tryParse(
+                  pesoController.text.replaceAll(',', '.'),
+                );
+
+                if (partida.isEmpty) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text("Digite o local de partida"),
+                    ),
+                  );
+                  return;
+                }
+
+                if (chegada.isEmpty) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text("Digite o local de chegada"),
+                    ),
+                  );
+                  return;
+                }
+
+                if (distancia == null || distancia <= 0) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text("Digite uma distância válida"),
+                    ),
+                  );
+                  return;
+                }
+
+                if (peso == null || peso <= 0) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text("Digite um peso válido"),
+                    ),
+                  );
                   return;
                 }
 
                 setState(() {
                   caminhadas.add(
                     Caminhada(
-                      partida: partidaController.text,
-                      chegada: chegadaController.text,
+                      partida: partida,
+                      chegada: chegada,
                       distanciaEmKm: distancia,
                       pesoAtualKg: peso,
                     ),
@@ -193,15 +222,13 @@ class _HomeState extends State<Home> {
     final chegadaController =
         TextEditingController(text: caminhada.chegada);
 
-    final distanciaController =
-        TextEditingController(
-          text: caminhada.distanciaEmKm.toString(),
-        );
+    final distanciaController = TextEditingController(
+      text: caminhada.distanciaEmKm.toString(),
+    );
 
-    final pesoController =
-        TextEditingController(
-          text: caminhada.pesoAtualKg.toString(),
-        );
+    final pesoController = TextEditingController(
+      text: caminhada.pesoAtualKg.toString(),
+    );
 
     showDialog(
       context: context,
@@ -250,27 +277,30 @@ class _HomeState extends State<Home> {
             ),
             TextButton(
               onPressed: () {
-                double? distancia =
-                    double.tryParse(
-                      distanciaController.text.replaceAll(',', '.'),
-                    );
+                String partida = partidaController.text.trim();
+                String chegada = chegadaController.text.trim();
 
-                double? peso =
-                    double.tryParse(
-                      pesoController.text.replaceAll(',', '.'),
-                    );
+                double? distancia = double.tryParse(
+                  distanciaController.text.replaceAll(',', '.'),
+                );
 
-                if (partidaController.text.isEmpty ||
-                    chegadaController.text.isEmpty ||
+                double? peso = double.tryParse(
+                  pesoController.text.replaceAll(',', '.'),
+                );
+
+                if (partida.isEmpty ||
+                    chegada.isEmpty ||
                     distancia == null ||
-                    peso == null) {
+                    distancia <= 0 ||
+                    peso == null ||
+                    peso <= 0) {
                   return;
                 }
 
                 setState(() {
                   caminhadas[indice] = Caminhada(
-                    partida: partidaController.text,
-                    chegada: chegadaController.text,
+                    partida: partida,
+                    chegada: chegada,
                     distanciaEmKm: distancia,
                     pesoAtualKg: peso,
                   );
